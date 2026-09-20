@@ -53,7 +53,9 @@ Further requirements:
 
 - **OAuth 2.0**, not a pasted access token. Loyverse supports this: register a developer
   app, then run the authorisation-code flow against
-  `https://cloud.loyverse.com/oauth/authorize` and exchange the code at `/oauth/token`.
+  `https://api.loyverse.com/oauth/authorize` and exchange the code at
+  `https://api.loyverse.com/oauth/token`. Apps are registered at
+  `https://developer.loyverse.com/apps`, which issues the client_id and client_secret.
   The client in `src/loyverse/client.ts` takes its token as a constructor argument and
   holds no module state, so a per-session client can be built on each authenticated
   request without restructuring the tools.

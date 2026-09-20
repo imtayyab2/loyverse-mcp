@@ -88,6 +88,58 @@ npm install && npm run bundle
 
 That produces `loyverse.mcpb` at the repository root.
 
+## Use it on the web and on your phone
+
+The desktop extension is a local process, so it only works in Claude Desktop. Claude on
+the web and on iOS and Android cannot run local servers; they reach a remote MCP server
+from Anthropic's cloud instead. This repository ships that too.
+
+The hosted server signs merchants in through Loyverse's own OAuth, so it never sees a
+Loyverse password and never hands a Loyverse token to Claude. It issues its own tokens,
+which can be revoked by disconnecting the connector.
+
+It offers two scopes, and the difference is enforced rather than advisory:
+
+| Scope | What Claude gets |
+|---|---|
+| `loyverse:read` | The 26 read tools. The 15 write tools are not listed at all. |
+| `loyverse:write` | All 41 tools. |
+
+Read is the default when a client asks for nothing, and a refresh can narrow scope but
+never widen it. Granting read-only is a good idea on a phone: it is the difference
+between Claude being unable to refund a receipt and merely being asked not to.
+
+### Running it yourself
+
+```bash
+npm install && npm run db:push && npm run dev:remote
+```
+
+It needs a Postgres database and a Loyverse OAuth app. Copy `.env.remote.example` to
+`.env.remote` and fill in:
+
+| Variable | Purpose |
+|---|---|
+| `PUBLIC_URL` | The origin the server is reachable at, with no trailing slash |
+| `DATABASE_URL` | Postgres connection string |
+| `TOKEN_ENCRYPTION_KEY` | Encrypts the Loyverse tokens at rest. `npm run keygen` makes one |
+| `LOYVERSE_CLIENT_ID` | From <https://developer.loyverse.com/apps> |
+| `LOYVERSE_CLIENT_SECRET` | From the same place |
+
+The Loyverse app's redirect URI must be exactly `<PUBLIC_URL>/callback`.
+
+Deployment targets Vercel: `vercel.json` routes every path to one function, and the
+whole OAuth surface plus the MCP endpoint run inside it. Add the connector in Claude
+using `<PUBLIC_URL>/mcp`.
+
+### What it stores
+
+Tokens this server issues are stored only as SHA-256 hashes, so a database leak cannot
+be replayed against it. The Loyverse tokens it holds on a merchant's behalf have to be
+usable, so those are encrypted with AES-256-GCM under a key that lives in the
+environment rather than the database. Authorization codes are single use, and redeeming
+one twice revokes the entire grant on the assumption the first redemption was stolen.
+
 ## Install from source
 
 ```bash

@@ -22,11 +22,14 @@
     "start": "node dist/index.js",
     "test": "vitest run",
     "test:watch": "vitest",
-    "typecheck": "tsc -p tsconfig.json --noEmit",
+    "typecheck": "tsc -p tsconfig.json --noEmit && npm run build && tsc -p tsconfig.check.json",
     "smoke": "tsx scripts/smoke.ts",
     "bundle": "npm run build && node scripts/build-bundle.mjs && mcpb pack bundle loyverse.mcpb",
     "icon": "node scripts/make-icon.mjs",
-    "prepublishOnly": "npm run typecheck && npm test && npm run build"
+    "prepublishOnly": "npm run typecheck && npm test && npm run build",
+    "dev:remote": "tsx src/remote/dev.ts",
+    "db:push": "node scripts/db-push.mjs",
+    "keygen": "node -e \"console.log(require('crypto').randomBytes(32).toString('base64url'))\""
   },
   "keywords": [
     "mcp",
@@ -48,10 +51,13 @@
   ],
   "dependencies": {
     "@modelcontextprotocol/sdk": "^1.12.0",
+    "@neondatabase/serverless": "^1.1.0",
+    "express": "^5.2.1",
     "zod": "^3.23.8"
   },
   "devDependencies": {
     "@anthropic-ai/mcpb": "^2.1.2",
+    "@types/express": "^5.0.6",
     "@types/node": "^22.10.0",
     "esbuild": "^0.28.2",
     "tsx": "^4.19.2",
