@@ -25,7 +25,7 @@ rmSync("bundle", { recursive: true, force: true });
 mkdirSync("bundle/server", { recursive: true });
 
 await build({
-  entryPoints: ["src/index.ts"],
+  entryPoints: ["src/cli.ts"],
   outfile: "bundle/server/index.js",
   bundle: true,
   platform: "node",

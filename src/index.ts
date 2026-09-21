@@ -1,16 +1,13 @@
-#!/usr/bin/env node
-import { StdioServerTransport } from "@modelcontextprotocol/sdk/server/stdio.js";
-import { loadConfig, loadDotEnv } from "./config.js";
-import { createServer } from "./server.js";
+/**
+ * Package entry point, and the file the hosting platform runs.
+ *
+ * This is the hosted HTTP server. The stdio command-line server, which is what
+ * the npm `bin` and the desktop extension use, lives in cli.ts.
+ *
+ * The split is not arbitrary: Vercel's Express detection resolves the function
+ * handler to the built `index.js`, so the web server has to be what that name
+ * compiles to. Importing serve.js starts it listening.
+ */
+import app from "./remote/serve.js";
 
-async function main(): Promise<void> {
-  loadDotEnv();
-  const server = createServer(loadConfig());
-  await server.connect(new StdioServerTransport());
-}
-
-main().catch((error: unknown) => {
-  // stdout is the MCP channel, so diagnostics must go to stderr.
-  console.error(error instanceof Error ? error.message : String(error));
-  process.exit(1);
-});
+export default app;

@@ -13,3 +13,6 @@ mcp-publisher.exe
 *.tgz
 !.env.remote.example
 .vercel
+
+.vercel
+.env*
